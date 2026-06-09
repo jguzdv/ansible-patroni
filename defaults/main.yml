@@ -1,4 +1,4 @@
-dcs: "{% if ansible_distribution_release == 'bookworm' %}etcd{% else %}etcd3{% endif %}"
+dcs: "{% if ansible_distribution_release == 'bullseye' %}etcd3{% else %}etcd{% endif %}"
 etcd_client_port: 2379
 etcd_peer_port: 2380
 psql_cluster_name: "main"

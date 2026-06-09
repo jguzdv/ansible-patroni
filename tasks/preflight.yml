@@ -20,7 +20,7 @@
 
 - name: Determine and store main IPv4 address
   ansible.builtin.set_fact:
-    patroni_main_ip: "{{ main_ansible_default_ipv4.address|default(ansible_all_ipv4_addresses[0]) }}"
+    patroni_main_ip: "{{ ansible_default_ipv4.address|default(ansible_all_ipv4_addresses[0]) }}"
 
 - name: Store array of Patroni main IPv4 addresses
   ansible.builtin.set_fact:

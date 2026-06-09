@@ -27,7 +27,8 @@ patroni_hosts:
 ```
 Note that these names are meant to be the inventory names, not the hostnames necessarily.
 
-Furthermore, you need to specify in `patroni_vip` the virtual IP to be used. All other options are basically optional.
+Furthermore, you need to specify in `patroni_vip` the virtual IP to be used (e.g. `patroni_vip: "1.2.3.4"`). All other options are basically optional.
+
 When specifying `psql_clients`, note that you **must** include netmasks with your IP adresses (e.g. `ip: "1.2.3.4/32"`).
 
 Nevertheless, please consider setting the `patroni_replication_pass` and `patroni_rewind_pass` variables, because the role uses placeholders as defaults.
@@ -52,10 +53,14 @@ A combined example playbook using both tasks could look like the following:
   - name: Setup Patroni
     ansible.builtin.include_role:
       name: patroni
+    vars:
+      patroni_hosts: '{{ groups["db"] }}'
   - name: Update configuration
     ansible.builtin.include_role:
       name: patroni
       tasks_from: update_config
+    vars:
+      patroni_hosts: '{{ groups["db"] }}'
 ```
 
 A playbook for repeated config changes would then only contain the `update_config` task to update `pg_hba`, PSQL parameters and Patroni tags.

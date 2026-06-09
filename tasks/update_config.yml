@@ -1,6 +1,6 @@
 - name: Determine and store main IPv4 address
   ansible.builtin.set_fact:
-    patroni_main_ip: "{{ main_ansible_default_ipv4.address|default(ansible_all_ipv4_addresses[0]) }}"
+    patroni_main_ip: "{{ ansible_default_ipv4.address|default(ansible_all_ipv4_addresses[0]) }}"
 
 - name: Allow PSQL ports from specified clients
   community.general.ufw:
@@ -10,7 +10,7 @@
     port: "{{ psql_port }}"
     comment: "{{ item.key }}"
   loop: "{{ psql_clients | dict2items }}"
-  when: psql_clients
+  when: psql_clients is defined
 
 - name: Copy pga_hba from template
   template:
@@ -19,7 +19,7 @@
   when: inventory_hostname == patroni_hosts[0]
 
 - name: Apply pga_hba
-  ansible.builtin.shell: patronictl -c /etc/patroni/15-main.yml edit-config --force --apply /tmp/pg_hba.tmp
+  ansible.builtin.shell: patronictl -c /etc/patroni/{{ psql_major_version }}-{{ psql_cluster_name }}.yml edit-config --force --apply /tmp/pg_hba.tmp
   when: inventory_hostname == patroni_hosts[0]
   register: hba_diffs
 
@@ -35,7 +35,7 @@
   when: psql_parameters is defined and psql_parameters|length > 0 and inventory_hostname == patroni_hosts[0]
 
 - name: Apply postgresql parameters
-  ansible.builtin.shell: patronictl -c /etc/patroni/15-main.yml edit-config --force --apply /tmp/psql_parameters.tmp
+  ansible.builtin.shell: patronictl -c /etc/patroni/{{ psql_major_version }}-{{ psql_cluster_name }}.yml edit-config --force --apply /tmp/psql_parameters.tmp
   when: psql_parameters is defined and psql_parameters|length > 0 and inventory_hostname == patroni_hosts[0]
   register: param_diffs
 
@@ -45,7 +45,7 @@
 
 
 - name: Apply patroni settings
-  ansible.builtin.shell: patronictl -c /etc/patroni/15-main.yml edit-config --force --set {{ item.key }}="{{ item.value }}"
+  ansible.builtin.shell: patronictl -c /etc/patroni/{{ psql_major_version }}-{{ psql_cluster_name }}.yml edit-config --force --set {{ item.key }}="{{ item.value }}"
   loop: "{{ patroni_settings | dict2items }}"
   when: patroni_settings is defined and patroni_settings|length > 0 and inventory_hostname == patroni_hosts[0]
   register: settings_diffs
@@ -74,4 +74,4 @@
   ansible.builtin.systemd_service:
     name: patroni@{{ psql_major_version }}-{{ psql_cluster_name }}
     state: restarted
-  when: result.changed
+  when: result.changed is truthy
