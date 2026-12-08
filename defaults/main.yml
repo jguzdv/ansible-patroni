@@ -2,7 +2,9 @@ dcs: "{% if ansible_distribution_release == 'bullseye' %}etcd3{% else %}etcd{% e
 etcd_client_port: 2379
 etcd_peer_port: 2380
 psql_cluster_name: "main"
-psql_major_version: "15"
+psql_major_version: "{% if ansible_distribution_release == 'bookworm' %}15
+                     {% elif ansible_distribution_release == 'trixie' %}17
+                     {% endif %}"
 psql_port: "5432"
 # PostgreSQL base directory. If not set, @DATADIR_BASE@ is used, which is
 # evaluated by pg_createconfig_patroni to either the default
