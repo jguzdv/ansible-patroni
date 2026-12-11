@@ -1,0 +1,27 @@
+- name: Configure vip-manager systemd override
+  become: true
+  block:
+    - name: Create drop-in directory
+      ansible.builtin.file:
+        path: /etc/systemd/system/vip-manager@15-main.service.d
+        state: directory
+        mode: "0755"
+
+    - name: Deploy override
+      ansible.builtin.copy:
+        dest: /etc/systemd/system/vip-manager@15-main.service.d/override.conf
+        mode: "0644"
+        content: |
+          [Unit]
+          Wants=network-online.target etcd.service
+          After=network-online.target etcd.service
+
+          [Service]
+          Restart=always
+          RestartSec=5s
+      register: vip_manager_override
+
+    - name: Reload systemd configuration
+      ansible.builtin.systemd_service:
+        daemon_reload: true
+      when: vip_manager_override.changed
