@@ -3,13 +3,13 @@
   block:
     - name: Create drop-in directory
       ansible.builtin.file:
-        path: /etc/systemd/system/vip-manager@15-main.service.d
+        path: "/etc/systemd/system/vip-manager@{{ psql_major_version }}-{{ psql_cluster_name }}.service.d"
         state: directory
         mode: "0755"
 
     - name: Deploy override
       ansible.builtin.copy:
-        dest: /etc/systemd/system/vip-manager@15-main.service.d/override.conf
+        dest: "/etc/systemd/system/vip-manager@{{ psql_major_version }}-{{ psql_cluster_name }}.service.d/override.conf"
         mode: "0644"
         content: |
           [Unit]
